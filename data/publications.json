@@ -1,4 +1,6 @@
 {
+  "highlight_author": "Hao Wang",
+  "scholar_user": "2jZ-Kq8AAAAJ",
   "sections": [
     {
       "heading": "Preprints",
@@ -6,16 +8,37 @@
         {
           "title": "Learning the Boltzmann Collision Operator with Structural Constraints for Fast Kinetic Simulation",
           "authors": "Hao Wang and Zhenning Cai",
-          "details": "Submitted, 2026. [arXiv](https://arxiv.org/abs/2611.28864)"
+          "details": "Submitted, 2026. [arXiv](https://arxiv.org/abs/2611.28864)",
+          "selected": 3,
+          "badge": "arXiv 2026",
+          "image": "assets/img/pubs/boltzmann-cavity.webp",
+          "image_alt": "Lid-driven cavity streamlines computed with the learned collision operator, compared with DSMC.",
+          "links": {
+            "Paper": "https://arxiv.org/abs/2611.28864"
+          },
+          "summary": "We build a neural approximation of the Boltzmann collision operator that keeps its kinetic structure: the gain–loss form, conservation of mass, momentum and energy, entropy dissipation, and vanishing at Maxwellians. Trained once on smooth distributions, the same operator is reused without retraining in Couette flow, normal-shock and lid-driven cavity simulations, with a favorable accuracy–cost tradeoff against Fourier spectral evaluation.",
+          "scholar": {
+            "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=2jZ-Kq8AAAAJ&citation_for_view=2jZ-Kq8AAAAJ:d1gkVwhDpl0C"
+          }
         },
         {
           "title": "LGNO: A local–global neural operator for hyperbolic conservation laws",
           "authors": "Hao Wang, Chi-Wang Shu, and Qi Tang",
-          "details": "In revision, 2026. [arXiv](https://arxiv.org/abs/2606.18221)"
-        },
-        {
-          "authors": "Hao Wang and Qi Tang",
-          "details": "Submitted, double-blind peer review, 2026"
+          "details": "In revision, 2026. [arXiv](https://arxiv.org/abs/2606.18221)",
+          "selected": 2,
+          "badge": "arXiv 2026",
+          "image": "assets/img/pubs/lgno-architecture.webp",
+          "image_alt": "LGNO architecture: each layer combines a global Fourier branch with a local multiresolution branch.",
+          "links": {
+            "Paper": "https://arxiv.org/abs/2606.18221",
+            "Code": "https://github.com/shanxue-w/ConservationLaws"
+          },
+          "summary": "LGNO learns a one-step flow map for hyperbolic conservation laws by pairing a global Fourier branch for smooth large-scale dynamics with a local multiresolution branch for shocks and other sharp features. Across 1D and 2D benchmarks it reduces one-step errors of matched FNO baselines by factors of 2–5. Trained only on short-time WENO-Z data, its long-time rollouts on a 256² grid are less dissipative than WENO-Z itself on a 512² grid.",
+          "scholar": {
+            "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=2jZ-Kq8AAAAJ&citation_for_view=2jZ-Kq8AAAAJ:u5HHmVD_uO8C",
+            "citations": 1,
+            "citations_url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=1716378184989515971"
+          }
         }
       ]
     },
@@ -25,7 +48,21 @@
         {
           "title": "Learning missing physics from legacy simulators with alternating neural integrators",
           "authors": "Hao Wang, Qinghe Wang, Caiyou Yuan, and Kailiang Wu",
-          "details": "**Nature Communications** **17**, 7877 (2026). [DOI](https://doi.org/10.1038/s41467-026-74002-2)"
+          "details": "**Nature Communications** **17**, 7877 (2026). [DOI](https://doi.org/10.1038/s41467-026-74002-2)",
+          "selected": 1,
+          "badge": "Nature Communications 2026",
+          "image": "assets/img/pubs/ani-overview.webp",
+          "image_alt": "Overview of alternating neural integrators: a fixed prior simulator alternates with a learned neural corrector to recover the true dynamics.",
+          "links": {
+            "Paper": "https://doi.org/10.1038/s41467-026-74002-2",
+            "Code": "https://github.com/shanxue-w/ANI"
+          },
+          "summary": "We introduce Alternating Neural Integrators (ANI), a non-intrusive framework that upgrades an existing simulator without touching its implementation. Guided by operator splitting, ANI alternates the fixed prior simulator with a learned neural correction. It recovers missing coupling in chaotic systems and acts as an effective subgrid correction in turbulence, improving fidelity where the prior model drifts.",
+          "scholar": {
+            "url": "https://scholar.google.com/citations?view_op=view_citation&hl=en&user=2jZ-Kq8AAAAJ&citation_for_view=2jZ-Kq8AAAAJ:u-x6o8ySG0sC",
+            "citations": 3,
+            "citations_url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=9616273343925798833"
+          }
         }
       ]
     }

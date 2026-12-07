@@ -1,6 +1,6 @@
 site_name: Hao Wang
 site_author: Hao Wang
-site_description: Personal academic homepage of Hao Wang.
+site_description: Hao Wang, Ph.D. student in Mathematics at the National University of Singapore, working on numerical PDEs and structure-preserving operator learning.
 site_url: https://haowangmath.org
 docs_dir: docs
 site_dir: site
@@ -32,8 +32,20 @@ extra:
     location: Singapore
     email: haowang@u.nus.edu
     avatar: assets/img/hao-wang.jpg
+    alumni_of: Zhejiang University
     summary: Numerical PDEs, Scientific Computing, Scientific Machine Learning.
+    knows_about:
+      - Numerical analysis of partial differential equations
+      - Scientific computing
+      - Scientific machine learning
+      - Structure-preserving operator learning
+      - Kinetic equations
+      - Hyperbolic conservation laws
     links:
+      - label: CV
+        icon: cv
+        icon_path: assets/icons/cv.svg
+        url: WangHao_CV.pdf
       - label: GitHub
         icon: github
         icon_path: assets/icons/github.svg
@@ -57,4 +69,4 @@ extra:
   analytics:
     goatcounter: https://haowangmath.goatcounter.com/count
   seo:
-    home_title: Welcome to Hao Wang's Homepage
+    home_title: Hao Wang · Ph.D. Student in Mathematics, NUS

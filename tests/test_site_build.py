@@ -3,6 +3,7 @@ import subprocess
 import unittest
 import re
 import html
+import json
 from pathlib import Path
 
 
@@ -43,7 +44,24 @@ class MkDocsSiteBuildTest(unittest.TestCase):
 
         title_match = re.search(r"<title>(.*?)</title>", index_html)
         self.assertIsNotNone(title_match)
-        self.assertEqual("Welcome to Hao Wang's Homepage", html.unescape(title_match.group(1)))
+        self.assertEqual("Hao Wang · Ph.D. Student in Mathematics, NUS", html.unescape(title_match.group(1)))
+        self.assertIn('<meta name="description" content="Hao Wang, Ph.D. student in Mathematics at the National University of Singapore', index_html)
+        self.assertIn('<meta name="description"', publications_html)
+        self.assertIn('<meta property="og:title" content="Hao Wang · Ph.D. Student in Mathematics, NUS">', index_html)
+        self.assertIn('<meta property="og:url" content="https://haowangmath.org/">', index_html)
+        self.assertIn('<meta property="og:image" content="https://haowangmath.org/assets/img/hao-wang.jpg">', index_html)
+        self.assertIn('<meta name="twitter:card" content="summary">', index_html)
+        self.assertIn('<meta property="og:title" content="Publications - Hao Wang">', publications_html)
+        json_ld_match = re.search(r'<script type="application/ld\+json">(.*?)</script>', index_html, re.S)
+        self.assertIsNotNone(json_ld_match)
+        person = json.loads(json_ld_match.group(1))
+        self.assertEqual("Person", person["@type"])
+        self.assertEqual("Hao Wang", person["name"])
+        self.assertEqual("https://haowangmath.org/", person["url"])
+        self.assertIn("https://orcid.org/0009-0005-4075-897X", person["sameAs"])
+        self.assertIn("https://scholar.google.com/citations?hl=en&user=2jZ-Kq8AAAAJ", person["sameAs"])
+        self.assertNotIn("WangHao_CV.pdf", person["sameAs"])
+        self.assertNotIn("application/ld+json", publications_html)
         self.assertIn('<link rel="canonical" href="https://haowangmath.org/">', index_html)
         self.assertIn('<link rel="canonical" href="https://haowangmath.org/publications/">', publications_html)
         self.assertIn('<link rel="canonical" href="https://haowangmath.org/research/">', research_html)
@@ -91,7 +109,11 @@ class MkDocsSiteBuildTest(unittest.TestCase):
         self.assertIn("assets/icons/orcid.svg", index_html)
         self.assertIn("assets/icons/researchgate.svg", index_html)
         self.assertNotIn("assets/icons/email.svg", index_html)
-        self.assertEqual(5, len(re.findall(r'<img class="social-icon"[^>]+ width="18" height="18"', index_html)))
+        self.assertEqual(6, len(re.findall(r'<img class="social-icon"[^>]+ width="18" height="18"', index_html)))
+        self.assertIn('<a class="social-link" href="WangHao_CV.pdf" aria-label="CV">', index_html)
+        self.assertIn("assets/icons/cv.svg", index_html)
+        self.assertTrue((BUILD_DIR / "WangHao_CV.pdf").is_file())
+        self.assertEqual((ROOT / "WangHao_CV.pdf").read_bytes(), (BUILD_DIR / "WangHao_CV.pdf").read_bytes())
         self.assertNotIn("font-awesome.min.css", index_html)
         self.assertNotIn('class="fa ', index_html)
         site_css = (BUILD_DIR / "assets/css/site.css").read_text(encoding="utf-8")
@@ -106,12 +128,12 @@ class MkDocsSiteBuildTest(unittest.TestCase):
         self.assertIn("min-height: 34px", site_css)
         self.assertIn(".social-icon", site_css)
         self.assertIn("object-fit: cover", site_css)
-        self.assertIn("Structure-Preserving Operator Learning", index_html)
+        self.assertIn("structure-preserving operator learning methods", index_text)
+        self.assertNotIn('id="education"', index_html)
+        self.assertNotIn('id="research-interests"', index_html)
         self.assertIn("Ph.D. Student", index_html)
         self.assertIn("Department of Mathematics", index_html)
         self.assertIn("National University of Singapore", index_html)
-        self.assertIn("2026.08-", index_html)
-        self.assertIn("2022.09-2026.07", index_html)
         self.assertNotIn("undergraduate student", index_html.lower())
         self.assertNotIn("Incoming Ph.D.", index_html)
         self.assertIn("supervised by Prof. Zhenning Cai", index_text)
@@ -119,10 +141,11 @@ class MkDocsSiteBuildTest(unittest.TestCase):
         self.assertIn("I received my B.S. in Mathematics and Applied Mathematics from Zhejiang University in 2026.", index_text)
         self.assertIn("conservation, positivity, entropy dissipation, and geometric structure", index_text)
         self.assertIn("kinetic equations and conservation laws", index_text)
+        about_pos = index_html.index('id="about"')
+        selected_pos = index_html.index('id="selected-publications"')
         news_pos = index_html.index('id="news"')
-        education_pos = index_html.index('id="education"')
-        self.assertLess(news_pos, education_pos)
-        self.assertNotIn('id="selected-publications"', index_html)
+        self.assertLess(about_pos, selected_pos)
+        self.assertLess(selected_pos, news_pos)
         self.assertNotIn("Continued work on structure-preserving operator learning and scientific machine learning", index_text)
         self.assertIn(
             "2026.08 — Started my Ph.D. studies in Mathematics at the National University of Singapore.",
@@ -153,7 +176,6 @@ class MkDocsSiteBuildTest(unittest.TestCase):
         self.assertNotIn("GPA:", index_html)
         self.assertNotIn("Relevant coursework", index_html)
         self.assertNotIn("Download PDF", index_html)
-        self.assertNotIn("WangHao_CV.pdf", index_html)
         self.assertFalse((BUILD_DIR / "files" / "WangHao_CV.pdf").exists())
         self.assertNotIn("+86 152 7099 8779", index_html)
         self.assertIn('href="publications/">Publications</a>', index_html)
@@ -161,15 +183,53 @@ class MkDocsSiteBuildTest(unittest.TestCase):
         self.assertIn('href="awards/">Awards</a>', index_html)
 
         self.assertNotIn("publication-card", index_html)
-        self.assertNotIn("Selected Publications", index_html)
+        self.assertIn("Selected Publications", index_html)
+        selected_html = index_html[selected_pos:news_pos]
+        self.assertEqual(3, selected_html.count('<li class="pub-item'))
+        nature_pos = selected_html.index("Learning missing physics from legacy simulators")
+        lgno_selected_pos = selected_html.index("LGNO: A local–global neural operator")
+        boltzmann_pos = selected_html.index("Learning the Boltzmann Collision Operator")
+        self.assertLess(nature_pos, lgno_selected_pos)
+        self.assertLess(lgno_selected_pos, boltzmann_pos)
+        self.assertEqual(3, selected_html.count('<span class="pub-me">Hao Wang</span>'))
+        self.assertIn('<a href="publications/">All publications →</a>', selected_html)
+        self.assertNotIn("Hao Wang and Qi Tang", selected_html)
         self.assertNotIn("assets/img/publication-placeholder.svg", index_html)
         self.assertIn("Learning missing physics from legacy simulators with alternating neural integrators", index_html)
-        self.assertNotIn("Hao Wang, Qinghe Wang, Caiyou Yuan, and Kailiang Wu", index_text)
+        self.assertIn("Hao Wang, Qinghe Wang, Caiyou Yuan, and Kailiang Wu.", index_text)
         self.assertNotIn("Accepted, 2026", index_html)
         self.assertNotIn("Abstract", index_html)
-        self.assertNotIn("Citations:", index_html)
-        self.assertNotIn(">Paper<", index_html)
-        self.assertNotIn(">Code<", index_html)
+
+        # Selected-publication cards: figure + badge, Scholar/Paper/Code links,
+        # and a citation count only when Google Scholar reports one.
+        publications_data = json.loads((ROOT / "data/publications.json").read_text(encoding="utf-8"))
+        selected_entries = sorted(
+            (e for s in publications_data["sections"] for e in s["entries"] if isinstance(e.get("selected"), int)),
+            key=lambda e: e["selected"],
+        )
+        cards = re.findall(r'<li class="pub-item[^"]*">(.*?)</li>', selected_html, re.S)
+        self.assertEqual(len(selected_entries), len(cards))
+        for entry, card in zip(selected_entries, cards):
+            self.assertIn(entry["title"], card)
+            image = entry["image"]
+            self.assertTrue((ROOT / "docs" / image).is_file(), image)
+            self.assertTrue((BUILD_DIR / image).is_file(), image)
+            self.assertIn(f'<img src="{image}" alt="{html.escape(entry["image_alt"])}" loading="lazy">', card)
+            self.assertIn(f'<span class="pub-badge">{entry["badge"]}</span>', card)
+            self.assertIn('class="pub-summary"', card)
+            for label, url in entry["links"].items():
+                self.assertIn(f'<a href="{html.escape(url)}">{label}</a>', card)
+            scholar = entry.get("scholar", {})
+            if scholar.get("url"):
+                self.assertIn(f'<a href="{html.escape(scholar["url"])}">Google Scholar</a>', card)
+            if scholar.get("citations"):
+                self.assertIn(f">Citations: {scholar['citations']}</a>", card)
+            else:
+                self.assertNotIn("Citations:", card)
+        self.assertIn(".pub-item.has-figure", site_css)
+        self.assertIn(">Paper<", index_html)
+        self.assertIn(">Code<", index_html)
+        self.assertNotIn("Citations:", publications_html)
 
         self.assertNotIn("publication-card", publications_html)
         self.assertNotIn("publication-placeholder.svg", publications_html)
@@ -182,7 +242,8 @@ class MkDocsSiteBuildTest(unittest.TestCase):
         self.assertIn("LGNO: A local–global neural operator for hyperbolic conservation laws", publications_html)
         self.assertIn("Hao Wang, Chi-Wang Shu, and Qi Tang. In revision, 2026.", publications_text)
         self.assertNotIn("JCP, submitted", publications_text)
-        self.assertIn("Hao Wang and Qi Tang. Submitted, double-blind peer review, 2026.", publications_text)
+        self.assertNotIn("Hao Wang and Qi Tang.", publications_text)
+        self.assertNotIn("double-blind", publications_text)
         self.assertIn("Learning missing physics from legacy simulators with alternating neural integrators", publications_html)
         self.assertIn(
             "Hao Wang, Qinghe Wang, Caiyou Yuan, and Kailiang Wu. "
@@ -200,13 +261,14 @@ class MkDocsSiteBuildTest(unittest.TestCase):
         self.assertNotIn("Accepted, 2026", publications_text)
         self.assertNotIn("Article in press", publications_text)
         self.assertIn("In revision, <strong>2026</strong>.", publications_html)
-        self.assertIn("Submitted, double-blind peer review, <strong>2026</strong>.", publications_html)
-        self.assertIn('<ol start="4">', publications_html)
+        self.assertIn('<ol start="3">', publications_html)
+        self.assertNotIn("Title withheld", publications_html)
+        self.assertEqual(3, publications_html.count('<span class="pub-me">Hao Wang</span>'))
+        self.assertEqual(3, publications_html.count('class="pub-title'))
+        self.assertNotIn("li > strong:first-child { font-size: 1.13rem", site_css)
         lgno_pos = publications_text.index("LGNO: A local–global neural operator for hyperbolic conservation laws")
-        blinded_preprint_pos = publications_text.index("Hao Wang and Qi Tang. Submitted, double-blind peer review, 2026.")
         accepted_publication_pos = publications_text.index("Learning missing physics from legacy simulators with alternating neural integrators")
-        self.assertLess(lgno_pos, blinded_preprint_pos)
-        self.assertLess(blinded_preprint_pos, accepted_publication_pos)
+        self.assertLess(lgno_pos, accepted_publication_pos)
         self.assertNotIn("H. Wang", publications_text)
         self.assertNotIn("Q. Tang", publications_text)
 
@@ -216,7 +278,6 @@ class MkDocsSiteBuildTest(unittest.TestCase):
         self.assertIn("2025.12-2026.04", research_html)
         self.assertIn("2025.07-2025.08", research_html)
         self.assertIn("2024.03-2025.05", research_html)
-        self.assertIn("2022.09-2026.07", index_html)
         self.assertIsNone(
             re.search(
                 r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d{4}\b",
@@ -245,7 +306,13 @@ class MkDocsSiteBuildTest(unittest.TestCase):
 
         self.assertIn("Ph.D. Student, Department of Mathematics", cv_tex)
         self.assertIn("National University of Singapore", cv_tex)
-        self.assertIn("2026.08-", cv_tex)
+        self.assertIn("2026.08-Present", cv_tex)
+        self.assertIn("Advisor: Prof. Zhenning Cai", cv_tex)
+        self.assertIn("+65 8936 6932", cv_tex)
+        self.assertNotIn("+86 152 7099 8779", cv_tex)
+        self.assertNotIn("gmail.com", cv_tex)
+        self.assertNotIn("double-blind", cv_tex)
+        self.assertIn(r"\selectfont Hao Wang", cv_tex)
         self.assertIn("2022.09-2026.06", cv_tex)
         self.assertNotIn("Incoming Ph.D.", cv_tex)
 
@@ -265,7 +332,12 @@ class MkDocsSiteBuildTest(unittest.TestCase):
 
         self.assertIn("Learning missing physics from legacy simulators with alternating neural integrators", cv_tex)
         self.assertIn("Qinghe Wang, Caiyou Yuan, Kailiang Wu", cv_tex)
-        self.assertIn("Manuscript accepted", cv_tex)
+        self.assertNotIn("Manuscript accepted", cv_tex)
+        self.assertIn(r"\textit{Nature Communications} \textbf{17}, 7877 (2026)", cv_tex)
+        self.assertIn("arXiv:2606.18221", cv_tex)
+        self.assertIn("arXiv:2611.28864", cv_tex)
+        self.assertIn("Faculty of Science Dean's Graduate Fellowship", cv_tex)
+        self.assertNotIn('"', cv_tex)
         self.assertIn("Research Intern", cv_tex)
         self.assertIn("Georgia Institute of Technology", cv_tex)
         self.assertIn("2025.12-2026.04", cv_tex)
