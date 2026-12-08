@@ -50,18 +50,22 @@ The top-level `highlight_author` name is shown in bold in every author list, and
 
 ### Citation counts
 
-Citation counts come from the public Google Scholar profile. The GitHub Actions job in `.github/workflows/update-citations.yml` refreshes them every Monday: it commits only when a count changed, then redeploys the site. You can also start it by hand from the repository's Actions tab ("Update Google Scholar citations" → "Run workflow").
+Citation counts come from the public Google Scholar profile. A paper with no citations on Scholar (or not listed there) shows no "Citations" label.
 
-Google Scholar sometimes blocks requests from GitHub's servers. When that happens the run finishes with a warning and nothing changes. You can refresh from your own machine instead, then commit and push:
+They are refreshed weekly from this computer, because Google Scholar blocks requests from GitHub's servers. The Windows scheduled task **Homepage citation refresh** runs `scripts/refresh_citations.sh` inside WSL every Monday at 11:17 (or as soon as the PC is on, if it was off). The script pulls `main`, refreshes the counts, and only if a count changed runs the tests, commits the three generated files, and pushes; GitHub Pages then redeploys. It skips the week without changing anything if this checkout isn't on `main`, has unpushed commits, has local edits to the publication files, or can't reach GitHub or Scholar. Each run is logged to `~/.cache/homepage-citations.log`.
+
+Run it by hand any time:
 
 ```bash
-python3 scripts/update_scholar.py
-python3 scripts/generate_publications.py
+bash scripts/refresh_citations.sh && tail -n 8 ~/.cache/homepage-citations.log
 ```
 
-A paper with no citations on Scholar (or not listed there) shows no "Citations" label.
+Manage the task from Windows Task Scheduler, or from WSL:
 
-GitHub pauses scheduled jobs in a repository with no commits for 60 days and emails you first; re-enable it from the Actions tab if that happens.
+```bash
+powershell.exe -NoProfile -Command "Start-ScheduledTask -TaskName 'Homepage citation refresh'"
+powershell.exe -NoProfile -Command "Unregister-ScheduledTask -TaskName 'Homepage citation refresh' -Confirm:\$false"
+```
 
 ### Figures
 
