@@ -50,14 +50,18 @@ The top-level `highlight_author` name is shown in bold in every author list, and
 
 ### Citation counts
 
-Citation counts come from the public Google Scholar profile. Refresh them now and then, then regenerate:
+Citation counts come from the public Google Scholar profile. The GitHub Actions job in `.github/workflows/update-citations.yml` refreshes them every Monday: it commits only when a count changed, then redeploys the site. You can also start it by hand from the repository's Actions tab ("Update Google Scholar citations" → "Run workflow").
+
+Google Scholar sometimes blocks requests from GitHub's servers. When that happens the run finishes with a warning and nothing changes. You can refresh from your own machine instead, then commit and push:
 
 ```bash
 python3 scripts/update_scholar.py
 python3 scripts/generate_publications.py
 ```
 
-A paper with no citations on Scholar (or not listed there) shows no "Citations" label. If Scholar refuses the request, the script changes nothing; try again later.
+A paper with no citations on Scholar (or not listed there) shows no "Citations" label.
+
+GitHub pauses scheduled jobs in a repository with no commits for 60 days and emails you first; re-enable it from the Actions tab if that happens.
 
 ### Figures
 
